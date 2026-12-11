@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.jumpingrings.app",
+        "sha256_cert_fingerprints": ["45:3F:73:D7:37:2A:27:FB:BF:90:F6:2C:2F:F1:97:AA:52:8E:B6:D0:0E:54:BE:B4:88:23:76:5C:0E:EC:52:C8"]
+      }
+    }]
