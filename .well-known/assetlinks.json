@@ -1,8 +1,12 @@
 [{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.jumpingrings.app",
-        "sha256_cert_fingerprints": ["45:3F:73:D7:37:2A:27:FB:BF:90:F6:2C:2F:F1:97:AA:52:8E:B6:D0:0E:54:BE:B4:88:23:76:5C:0E:EC:52:C8"]
-      }
-    }]
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.jumpingrings.app",
+    "sha256_cert_fingerprints": [
+      "45:3F:73:D7:37:2A:27:FB:BF:90:F6:2C:2F:F1:97:AA:52:8E:B6:D0:0E:54:BE:B4:88:23:76:5C:0E:EC:52:C8",
+      "00:D4:AA:93:41:CC:00:D6:25:7D:EC:BB:F8:D0:D0:E0:B3:63:D5:44:D2:D3:2E:C3:E0:58:7D:CF:E3:70:FE:69",
+      "25:ED:E6:82:0A:E8:DF:37:21:84:FB:41:E2:2C:91:73:70:F1:18:F8:8D:F2:D5:0B:66:31:76:38:A6:08:F7:B0"
+    ]
+  }
+}]
