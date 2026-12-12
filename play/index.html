@@ -380,8 +380,23 @@ function onTapRing(r){
   const h=held;held=null;r.partner=h;flyTo(r,'match');sfx('tak');
 }
 // four kinds of mischief: slip ahead, turn back, jump high, speed off
+// naughty-ring taunts (English + Hinglish), one per escape, never the same twice in a row
+const TAUNTS={
+  slip:['Too slow!','Missed me!','Arre nahi!','Phisal gaya!'],
+  back:['Not so easy!','Hehe, no!','Itna aasaan nahi!','Ulta chalo!'],
+  jump:['Tap me again!','Up here!','Boing!','Upar dekho!'],
+  speedy:["Can't catch me!",'Bye bye!','Pakad ke dikhao!','Bhaago!']
+};
+const CAUGHT=['You got me!','Okay, okay!','Haar gaya!'];
+let lastTaunt='';
+function pickMsg(list){let t;do{t=pick(list);}while(t===lastTaunt&&list.length>1);lastTaunt=t;return t;}
+function taunt(r,kind){
+  floats.push({x:r.x,y:r.y-r.r-26,text:pickMsg(TAUNTS[kind]),life:0,max:1.05,size:30,taunt:true,
+    color:COLOR_HEX[r.color]||'#ffffff',tilt:(Math.random()<0.5?-1:1)*rand(0.06,0.14)});
+}
 function prank(r){
   const kind=pick(['slip','back','jump','speedy']);
+  taunt(r,kind);
   r.escDur=0.35;r.escAmp=40*S;r.escBoost=3.2;
   if(kind==='slip'){sfx('furr');}
   else if(kind==='back'){
@@ -406,6 +421,8 @@ function finishMatch(r){
   if(score>best){best=score;save('jr_best',best);}
   flashScore();
   floats.push({x:s.x,y:s.y+72,text:label,life:0,max:big?1.6:1.1,size:big?48:36,gold:r.color==='gold',big});
+  if(r.wasNaughty)floats.push({x:s.x,y:s.y+124,text:pickMsg(CAUGHT),life:0,max:1.6,size:28,taunt:true,
+    color:COLOR_HEX[r.color]||'#ffffff',tilt:0});
   fx.push({x:s.x,y:s.y,life:0,max:0.45,color:COLOR_HEX[r.color]});
   const n=r.color==='gold'?46:(big?30:18);
   for(let i=0;i<n;i++){
@@ -483,7 +500,7 @@ function update(dt){
 
   for(const p of particles){p.life+=dt;p.vy+=500*dt;p.vx*=0.98;p.x+=p.vx*dt;p.y+=p.vy*dt;}
   particles=particles.filter(p=>p.life<p.max);
-  for(const f of floats){f.life+=dt;f.y-=(f.big?40:60)*dt;}
+  for(const f of floats){f.life+=dt;f.y-=(f.taunt?45:(f.big?40:60))*dt;}
   floats=floats.filter(f=>f.life<f.max);
   for(const f of fx)f.life+=dt;
   fx=fx.filter(f=>f.life<f.max);
@@ -567,6 +584,18 @@ function draw(){
   ctx.globalAlpha=1;
   for(const f of floats){
     const k=f.life/f.max,pop=Math.min(1,f.life/0.12);
+    if(f.taunt){
+      ctx.save();ctx.globalAlpha=k<0.65?1:1-(k-0.65)/0.35;
+      const sz=Math.round(f.size*(0.5+0.5*pop+0.12*Math.sin(Math.min(1,f.life/0.25)*Math.PI)));
+      ctx.font='400 '+sz+'px "Luckiest Guy","Trebuchet MS",sans-serif';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      const w=ctx.measureText(f.text).width,cw=W;
+      const x=Math.max(w/2+10,Math.min(cw-w/2-10,f.x)),y=Math.max(sz,f.y);
+      ctx.translate(x,y);ctx.rotate(f.tilt);
+      ctx.lineJoin='round';ctx.lineWidth=7;ctx.strokeStyle='rgba(10,17,114,.95)';ctx.strokeText(f.text,0,0);
+      ctx.fillStyle=f.color;ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=6;ctx.fillText(f.text,0,0);
+      ctx.restore();continue;
+    }
     ctx.save();ctx.globalAlpha=k<0.7?1:1-(k-0.7)/0.3;
     ctx.font='400 '+Math.round(f.size*(0.6+0.4*pop))+'px "Luckiest Guy","Trebuchet MS",sans-serif';
     ctx.textAlign='center';ctx.textBaseline='middle';
