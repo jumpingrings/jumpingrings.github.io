@@ -1,6 +1,6 @@
 // Jumping Rings service worker: keeps the game playable offline.
 // Change VERSION whenever a new index.html is uploaded, so phones pick up the update.
-const VERSION='jr-v10';
+const VERSION='jr-v11';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
