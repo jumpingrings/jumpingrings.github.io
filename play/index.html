@@ -199,10 +199,12 @@ const SFX={
   golden(){[1047,1319,1568,2093,2637].forEach((f,i)=>{tone(f,1.1,'sine',0.2,i*0.09);tone(f*2.01,0.6,'sine',0.05,i*0.09);});}
 };
 let lastToopoo=0;
-// briefly lower the music so a naughty-ring sound stands out
+// stop the music completely while a naughty-ring sound plays, then bring it back gently
+let duckUntil=0;
 function duck(dur){if(!AC||!musicGain||!musicOn||!sfxOn)return;const t=AC.currentTime,g=musicGain.gain;
-  g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0.16,t+0.05);
-  g.setValueAtTime(0.16,t+dur);g.linearRampToValueAtTime(0.5,t+dur+0.35);}
+  duckUntil=Math.max(duckUntil,t+dur);
+  g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+0.02);
+  g.setValueAtTime(0,duckUntil);g.linearRampToValueAtTime(0.5,duckUntil+0.5);}
 function sfx(name){if(!AC||!sfxOn)return;if(name==='toopoo'){const n=performance.now();if(n-lastToopoo<450)return;lastToopoo=n;}SFX[name]();}
 
 // music: fast, bright loop (150 BPM) with kick, clap, bass, arpeggio, and little surprise phrases
@@ -423,7 +425,7 @@ function prank(r){
   const kind=pick(['slip','back','jump','speedy']);
   taunt(r,kind);
   r.escDur=0.35;r.escAmp=40*S;r.escBoost=3.2;
-  duck(kind==='jump'?0.5:0.4);
+  duck(kind==='jump'?0.55:0.5);
   if(kind==='slip'){sfx('slipWhistle');sfx('furr');}
   else if(kind==='back'){
     const cur={x:r.x,y:r.y},oldA=r.a,oldLen=r.len;
@@ -442,7 +444,7 @@ function finishMatch(r){
   else if(Math.random()<0.08){pts=100;big=true;sfx('ting');sfx('bonus');}
   else{pts=pick([10,20,30,50]);sfx('ting');}
   let label='+'+pts;
-  if(r.wasNaughty){const m=1+(r.escapes||1);pts*=m;label='+'+pts+' x'+m;big=true;duck(1.5);sfx('caught');}
+  if(r.wasNaughty){const m=1+(r.escapes||1);pts*=m;label='+'+pts+' x'+m;big=true;duck(1.6);sfx('caught');}
   score+=pts;counts[r.color]++;
   if(score>best){best=score;save('jr_best',best);}
   flashScore();
@@ -648,7 +650,7 @@ function flashScore(){
 const musicBtn=document.getElementById('musicBtn'),sfxBtn=document.getElementById('sfxBtn');
 function syncButtons(){musicBtn.classList.toggle('off',!musicOn);sfxBtn.classList.toggle('off',!sfxOn);}
 syncButtons();
-musicBtn.addEventListener('click',()=>{musicOn=!musicOn;save('jr_music',musicOn);if(musicGain){musicGain.gain.cancelScheduledValues(AC.currentTime);musicGain.gain.value=musicOn?0.5:0;}syncButtons();});
+musicBtn.addEventListener('click',()=>{musicOn=!musicOn;save('jr_music',musicOn);if(musicGain){duckUntil=0;musicGain.gain.cancelScheduledValues(AC.currentTime);musicGain.gain.value=musicOn?0.5:0;}syncButtons();});
 sfxBtn.addEventListener('click',()=>{sfxOn=!sfxOn;save('jr_sfx',sfxOn);if(sfxGain)sfxGain.gain.value=sfxOn?1:0;syncButtons();});
 
 const startEl=document.getElementById('start'),pauseEl=document.getElementById('pause');
