@@ -1,42 +1,9 @@
-// Jumping Rings service worker: keeps the game playable offline.
-// Change VERSION whenever a new index.html is uploaded, so phones pick up the update.
-const VERSION='jr-v11';
-const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
-
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
-});
-
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('fetch', (e) => {
-  const req = e.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-
-  // the game page: try the network first (to get updates), fall back to the saved copy
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req)
-        .then((res) => { const copy = res.clone(); caches.open(VERSION).then((c) => c.put('./index.html', copy)); return res; })
-        .catch(() => caches.match('./index.html'))
-    );
-    return;
-  }
-
-  // fonts and our own files: use the saved copy, fetch and save it the first time
-  if (url.origin === location.origin || url.host.endsWith('fonts.googleapis.com') || url.host.endsWith('fonts.gstatic.com')) {
-    e.respondWith(
-      caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-        if (res && (res.ok || res.type === 'opaque')) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
-        return res;
-      }))
-    );
-  }
+const CACHE='bb-v6';
+const SHELL=["./", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "img/boy_closed.webp", "img/boy_open.webp", "img/boy_side.webp", "img/boy_wink.webp", "img/bunny_closed.webp", "img/bunny_open.webp", "img/bunny_side.webp", "img/bunny_wink.webp", "img/elephant_closed.webp", "img/elephant_open.webp", "img/elephant_side.webp", "img/elephant_wink.webp", "img/girl_closed.webp", "img/girl_open.webp", "img/girl_side.webp", "img/girl_wink.webp", "img/kingfisher_closed.webp", "img/kingfisher_open.webp", "img/kingfisher_side.webp", "img/kingfisher_wink.webp", "img/mandrill_closed.webp", "img/mandrill_open.webp", "img/mandrill_side.webp", "img/mandrill_wink.webp", "img/monkey_closed.webp", "img/monkey_open.webp", "img/monkey_side.webp", "img/monkey_wink.webp", "img/owl_closed.webp", "img/owl_open.webp", "img/owl_side.webp", "img/owl_wink.webp", "img/parrot_closed.webp", "img/parrot_open.webp", "img/parrot_side.webp", "img/parrot_wink.webp", "img/penguin_closed.webp", "img/penguin_open.webp", "img/penguin_side.webp", "img/penguin_wink.webp"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('fetch',e=>{
+  const r=e.request;if(r.method!=='GET')return;
+  if(r.mode==='navigate'){e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(CACHE).then(c=>c.put('./',cp));return res;}).catch(()=>caches.match('./')));return;}
+  e.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(res=>{if(res.ok&&(r.url.startsWith(self.location.origin)||r.url.includes('fonts.g'))){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp));}return res;}).catch(()=>hit)));
 });
